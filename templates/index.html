@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Gap Clothing ML Predictions</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(90deg, #8e2de2, #4a00e0);
+            color: #333;
+        }
+        header {
+            text-align: center;
+            background: #00c6ff;
+            background: linear-gradient(to right, #0072ff, #00c6ff);
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .card h3 {
+            margin-top: 0;
+            color: #444;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background: #0072ff;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+        button:hover {
+            background: #005ad4;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f8ff;
+            border-radius: 6px;
+            font-weight: bold;
+            display: none;
+        }
+        .error {
+            background: #ffe5e5;
+            color: #d00;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Advanced Machine Learning Models for Business Intelligence</h1>
+</header>
+
+<div class="container">
+    <!-- Customer Segmentation -->
+    <div class="card">
+        <h3> Customer Segmentation</h3>
+        <input type="number" id="seg_age" placeholder="Age">
+        <input type="number" id="seg_sum" placeholder="Total Amount Spent ">
+        <input type="number" id="seg_mean" placeholder="Average Order Value">
+        <input type="number" id="seg_count" placeholder="Total Orders">
+        <button onclick="predictSegment()">Predict Segment</button>
+        <div class="result" id="seg_result"></div>
+    </div>
+
+    <!-- Order Amount Prediction -->
+    <div class="card">
+        <h3> Order Amount Prediction</h3>
+        <input type="number" id="amt_age" placeholder="Customer Age">
+        <input type="number" id="amt_qty" placeholder="Quantity">
+        <select id="amt_gender">
+            <option value="0">Male</option>
+            <option value="1">Female</option>
+        </select>
+        <input type="number" id="amt_month" placeholder="Month (1-12)">
+        <button onclick="predictAmount()">Predict Amount</button>
+        <div class="result" id="amt_result"></div>
+    </div>
+
+    <!-- Order Status Prediction -->
+    <div class="card">
+        <h3> Order Status Prediction</h3>
+        <input type="number" id="stat_amount" placeholder="Order Amount">
+        <input type="number" id="stat_age" placeholder="Customer Age">
+        <input type="number" id="stat_qty" placeholder="Quantity">
+        <select id="stat_channel">
+            <option value="0">Myntra</option>
+            <option value="1">Ajio</option>
+        </select>
+        <button onclick="predictStatus()">Predict Status</button>
+        <div class="result" id="stat_result"></div>
+    </div>
+
+    <!-- Category Preference -->
+    <div class="card">
+        <h3> Category Preference</h3>
+        <input type="number" id="cat_age" placeholder="Customer Age">
+        <select id="cat_gender">
+            <option value="0">Male</option>
+            <option value="1">Female</option>
+        </select>
+        <input type="number" id="cat_amount" placeholder="Previous Order Amount">
+        <button onclick="predictCategory()">Predict Category</button>
+        <div class="result" id="cat_result"></div>
+    </div>
+</div>
+
+<script>
+function showResult(id, message, isError=false) {
+    let el = document.getElementById(id);
+    el.innerText = message;
+    el.classList.toggle("error", isError);
+    el.style.display = "block";
+}
+
+// Customer Segmentation
+function predictSegment() {
+    fetch("/api/predict/segment", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            Age: document.getElementById("seg_age").value,
+            Amount_sum: document.getElementById("seg_sum").value,
+            Amount_mean: document.getElementById("seg_mean").value,
+            Amount_count: document.getElementById("seg_count").value
+        })
+    }).then(res => res.json())
+    .then(data => {
+        if(data.error) showResult("seg_result", "Error: " + data.error, true);
+        else showResult("seg_result", "Segment: " + data.segment_name + " (ID: " + data.segment_id + ")");
+    });
+}
+
+// Order Amount Prediction
+function predictAmount() {
+    fetch("/api/predict/amount", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            Age: document.getElementById("amt_age").value,
+            Qty: document.getElementById("amt_qty").value,
+            Gender_encoded: document.getElementById("amt_gender").value,
+            Month: document.getElementById("amt_month").value
+        })
+    }).then(res => res.json())
+    .then(data => {
+        if(data.error) showResult("amt_result", "Error: " + data.error, true);
+        else showResult("amt_result", "Predicted Amount:" + data.predicted_amount);
+    });
+}
+
+// Order Status Prediction
+function predictStatus() {
+    fetch("/api/predict/status", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            Amount: document.getElementById("stat_amount").value,
+            Age: document.getElementById("stat_age").value,
+            Qty: document.getElementById("stat_qty").value,
+            Channel__encoded: document.getElementById("stat_channel").value
+        })
+    }).then(res => res.json())
+    .then(data => {
+        if(data.error) showResult("stat_result", "Error: " + data.error, true);
+        else showResult("stat_result", "Predicted Status: " + data.predicted_status);
+    });
+}
+
+// Category Prediction
+function predictCategory() {
+    fetch("/api/predict/category", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            Age: document.getElementById("cat_age").value,
+            Gender_encoded: document.getElementById("cat_gender").value,
+            Amount: document.getElementById("cat_amount").value
+        })
+    }).then(res => res.json())
+    .then(data => {
+        if(data.error) showResult("cat_result", "Error: " + data.error, true);
+        else showResult("cat_result", "Predicted Category: " + data.predicted_category);
+    });
+}
+</script>
+
+</body>
+</html>
